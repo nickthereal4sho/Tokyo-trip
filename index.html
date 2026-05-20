@@ -1,0 +1,1325 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOKYO🇯🇵 | travel planner</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        industrial: {
+                            orange: '#ff5a00',  // 亮橘色重點
+                            dark: '#121212',    // 極致黑
+                            gray: '#eaeaea',    // 淺灰水泥基底
+                            card: '#ffffff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Impact"', '"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 引入日系極粗黑體與中文字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome 圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #e5e5e5;
+            background-image: radial-gradient(#d1d1d1 1.5px, transparent 1.5px), radial-gradient(#d1d1d1 1.5px, #e5e5e5 1.5px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            font-family: "Noto Sans TC", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 100% 還原 Neo-Brutalism 硬陰影 */
+        .hard-shadow {
+            box-shadow: 6px 6px 0px 0px #121212;
+        }
+        .hard-shadow-sm {
+            box-shadow: 4px 4px 0px 0px #121212;
+        }
+        .hard-shadow-btn {
+            box-shadow: 3px 3px 0px 0px #121212;
+        }
+        
+        /* 隱藏滾動條 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 勾選時的工業風線條樣式 */
+        .checkbox-custom:checked + label .todo-title {
+            text-decoration: line-through;
+            text-decoration-thickness: 3px;
+            color: #7b7b7b;
+        }
+        .checkbox-custom:checked + label .todo-desc {
+            color: #a3a3a3;
+        }
+        
+        /* 官方地鐵線圓圈色標 (尺寸加大，加粗黑色邊框) */
+        .line-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+            font-weight: 900;
+            border: 3px solid #121212;
+            flex-shrink: 0;
+        }
+        .line-A { background-color: #e60012; }  /* 淺草線 (紅色) */
+        .line-H { background-color: #9e9e9e; }  /* 日比谷線 (銀灰色) */
+        .line-G { background-color: #ff9500; }  /* 銀座線 (橘色) */
+        .line-Z { background-color: #9b7cb6; }  /* 半藏門線 (紫色) */
+        .line-F { background-color: #9c5e31; }  /* 副都心線 (棕色) */
+        .line-S { background-color: #10b981; }  /* 新宿線 (綠色) */
+        .line-JY { background-color: #80c342; } /* JR 山手線 (黃綠色) */
+        .line-E { background-color: #b6126c; }  /* 大江戶線 (洋紅色) */
+    </style>
+</head>
+<body class="min-h-screen text-industrial-dark pb-36">
+
+    <!-- 頂部工業粗框 Header -->
+    <header class="bg-white border-b-4 border-industrial-dark py-8 px-4 mb-6">
+        <div class="max-w-md mx-auto text-left">
+            <h1 class="text-7xl font-black tracking-tighter text-industrial-dark uppercase leading-none italic">
+                TOKYO 2026
+            </h1>
+            <p class="text-xl text-industrial-orange font-black uppercase tracking-widest mt-1">
+                ★ travel planner
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4">
+        
+        <!-- 1. 「東京之旅」頂部主方塊與班機資訊 -->
+        <section class="space-y-4 mb-8">
+            <!-- 頂部橘色「東京之旅」主方塊 -->
+            <div class="bg-industrial-orange border-4 border-industrial-dark p-6 hard-shadow text-white relative overflow-hidden">
+                <div class="absolute right-2 bottom-0 text-[100px] font-black text-black/10 select-none leading-none italic">TYO</div>
+                <p class="text-xs font-black tracking-wider uppercase opacity-90">LIVE TRIP PLANNER</p>
+                <h2 class="text-4xl font-black leading-none mt-1 uppercase italic">東京之旅</h2>
+                <div class="flex items-center gap-2 mt-4 bg-black text-white py-1.5 px-3 border-2 border-white inline-block text-xs font-black">
+                    <span id="overview-progress">0%</span> COMPLETE
+                </div>
+            </div>
+
+            <!-- 超大班機資訊卡片 (100% 還原機票質感) -->
+            <div id="flight-card-start" class="bg-white border-4 border-industrial-dark p-5 hard-shadow relative">
+                <!-- 左側活動裝飾小圓點 (對齊卡片本體) -->
+                <div class="absolute -left-[14px] top-6 bg-industrial-orange w-6 h-6 border-4 border-industrial-dark z-10"></div>
+                
+                <div class="flex items-center justify-between border-b-2 border-dashed border-zinc-300 pb-3 mb-4">
+                    <span class="text-xs font-black text-zinc-400 tracking-wider uppercase">FLIGHT TICKET</span>
+                    <span class="text-xs font-black text-zinc-400 tracking-wider uppercase decoration-double underline">BOARDING PASS</span>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-3xl font-black text-industrial-dark tracking-tight leading-none">TSA</h3>
+                        <p class="text-[11px] font-black text-zinc-400 mt-1 uppercase">松山機場 DEP 07:20</p>
+                    </div>
+                    <!-- 航線幾何圖形 -->
+                    <div class="flex-1 flex items-center justify-center px-4">
+                        <div class="w-full h-0.5 bg-zinc-300 relative flex items-center justify-center">
+                            <span class="bg-white px-2 text-industrial-dark"><i class="fa-solid fa-plane text-sm"></i></span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-black text-industrial-dark tracking-tight leading-none">HND</h3>
+                        <p class="text-[11px] font-black text-zinc-400 mt-1 uppercase">羽田機場 ARR 11:15</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-[#f3f3f3] border-2 border-industrial-dark p-3 text-center">
+                    <p class="text-base font-black text-industrial-dark">長榮航空 : BR192</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 橫向滑動的日期選單 (DAY 1 - DAY 5) -->
+        <section class="mb-6">
+            <h3 class="text-xs font-black uppercase tracking-widest text-zinc-500 mb-3">SELECT DATE / 選擇天數</h3>
+            <div class="flex space-x-2 overflow-x-auto pb-4 no-scrollbar snap-x">
+                <button onclick="switchDay(1)" id="tab-1" class="day-tab snap-center flex-shrink-0 px-6 py-3.5 border-4 border-industrial-dark font-black text-sm transition-all bg-industrial-orange text-white hard-shadow-sm">
+                    DAY 1
+                </button>
+                <button onclick="switchDay(2)" id="tab-2" class="day-tab snap-center flex-shrink-0 px-6 py-3.5 border-4 border-industrial-dark font-black text-sm transition-all bg-white text-industrial-dark hard-shadow-sm">
+                    DAY 2
+                </button>
+                <button onclick="switchDay(3)" id="tab-3" class="day-tab snap-center flex-shrink-0 px-6 py-3.5 border-4 border-industrial-dark font-black text-sm transition-all bg-white text-industrial-dark hard-shadow-sm">
+                    DAY 3
+                </button>
+                <button onclick="switchDay(4)" id="tab-4" class="day-tab snap-center flex-shrink-0 px-6 py-3.5 border-4 border-industrial-dark font-black text-sm transition-all bg-white text-industrial-dark hard-shadow-sm">
+                    DAY 4
+                </button>
+                <button onclick="switchDay(5)" id="tab-5" class="day-tab snap-center flex-shrink-0 px-6 py-3.5 border-4 border-industrial-dark font-black text-sm transition-all bg-white text-industrial-dark hard-shadow-sm">
+                    DAY 5
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 行程表區域 (垂直時間軸引導，從第一個卡片頂部才開始延伸，日期標題不被穿過) -->
+        <section id="itinerary-content" class="space-y-8 pb-12">
+
+            <!-- ================= DAY 1 PANEL (11/26 THU) ================= -->
+            <div id="day-1-panel" class="day-panel space-y-6">
+                
+                <!-- Day Header (獨立於時間軸外，完美對齊參考圖) -->
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-3xl font-black uppercase tracking-tight text-industrial-dark leading-none italic">
+                        THURSDAY <span class="text-lg text-zinc-500 font-bold ml-1">11/26</span>
+                    </h3>
+                    <span class="text-xs font-black text-zinc-500"><i class="fa-solid fa-cloud-sun"></i> 9°C</span>
+                </div>
+
+                <!-- 垂直時間軸包覆器 (僅在此區塊內部畫線，實現連線從文字方塊起點開始向下) -->
+                <div class="relative pl-7 border-l-4 border-industrial-dark ml-3 space-y-6">
+
+                    <!-- First Connection: 羽田機場 -> VIA INN 人形町 (放行李) -->
+                    <div class="relative">
+                        <!-- 交通工具實心小圓點 -->
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <!-- 出發與抵達 (不折行) -->
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-xl font-black whitespace-nowrap">羽田機場</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-xl font-black whitespace-nowrap">VIA INN 人形町</span>
+                            </div>
+                            
+                            <!-- 地鐵路線引導 (大字體) -->
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-A">A</span>
+                                    <span class="text-lg font-black text-industrial-dark">都營淺草線直通 (印旛日本醫大行)</span>
+                                </div>
+                                <p class="text-xs font-bold text-zinc-500">
+                                    登車：2 番月台 | 乘車約 32 分鐘直達免換車。
+                                </p>
+                                <!-- 一鍵攤開按鈕 -->
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d1-sub1')">
+                                    <span class="text-xs font-black text-industrial-dark">大門直通運轉 • 32 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d1-sub1"></i>
+                                    </span>
+                                </div>
+                                <!-- 展開後的途經站點名 -->
+                                <div id="route-d1-sub1" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#e60012] border-2 border-black inline-block"></span> 羽田機場 (出發)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#e60012] border border-black inline-block"></span> 品川 ➡️ 新橋 ➡️ 東銀座 ➡️ 日本橋</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#e60012] border-2 border-black inline-block"></span> 人形町 (抵達)</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：人形町站 A6 出口 (步行 3 分鐘)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: 人形町 -> 六本木 -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-xl font-black whitespace-nowrap">人形町</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-xl font-black whitespace-nowrap">六本木</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-H">H</span>
+                                    <span class="text-lg font-black text-industrial-dark">東京地鐵日比谷線 (中目黑行)</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d1-sub2')">
+                                    <span class="text-xs font-black text-industrial-dark">直達 • 10 站 • 14 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d1-sub2"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d1-sub2" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 人形町</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#9e9e9e] border border-black inline-block"></span> 茅場町 ➡️ 築地 ➡️ 東銀座 ➡️ 銀座 ➡️ 日比谷 ➡️ 神谷町</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 六本木</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：六本木站 3 號出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 1 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d1-item1" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d1-item1" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 border border-red-400 uppercase inline-block mb-1">RAMEN</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Iruka+Tokyo+Roppongi" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            入鹿 TOKYO 六本木店 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">招牌「牛肝菌醬油拉麵」，必吃極致湯頭。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 2 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d1-item2" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d1-item2" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 border border-amber-400 uppercase inline-block mb-1">COFFEE</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=FUGLEN+ROPPONGI" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            FUGLEN ROPPONGI <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">吃完拉麵順道外帶，北歐風格極致淺焙。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Roppongi -> Sengakuji (雙都營線換乘細節補齊) -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-xl font-black whitespace-nowrap">六本木</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-xl font-black whitespace-nowrap">泉岳寺</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="line-badge line-E">E</span>
+                                    <span class="text-base font-black">都營大江戶線</span>
+                                    <span class="text-zinc-400 font-bold">➡️</span>
+                                    <span class="line-badge line-A">A</span>
+                                    <span class="text-base font-black">都營淺草線</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d1-sub3')">
+                                    <span class="text-xs font-black text-industrial-dark">大門站轉乘 • 6 站 • 18 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d1-sub3"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d1-sub3" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#b6126c] border-2 border-black inline-block"></span> 六本木 (大江戶線)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#b6126c] border border-black inline-block"></span> 麻布十番 ➡️ 赤羽橋</p>
+                                    <p class="flex items-center gap-2 text-industrial-orange"><span class="w-2.5 h-2.5 bg-white border-2 border-black inline-block"></span> 大門 (轉乘都營淺草線 <span class="line-badge line-A !w-4 !h-4 !text-[8px] !border-2">A</span>)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#e60012] border-2 border-black inline-block"></span> 三田 ➡️ 泉岳寺</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：泉岳寺站 A2 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 3 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d1-item3" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d1-item3" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-400 uppercase inline-block mb-1">MALL</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=NEWoMan+Takanawa" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            NEWoMan 高輪 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">全新神級地標商場。必逛：NB概念店、Salomon、Mizuno。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 4 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d1-item4" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d1-item4" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-pink-100 text-pink-700 text-[10px] font-black px-2 py-0.5 border border-pink-400 uppercase inline-block mb-1">CAKE</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=HARBS+NEWoMan+Takanawa" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            HARBS NEWoMan 高輪店 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">招牌經典水果千層蛋糕，鮮奶油愛好者必朝聖。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Sengakuji -> Ueno -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">泉岳寺</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">上野</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="line-badge line-A">A</span>
+                                    <span class="text-base font-black">都營淺草線</span>
+                                    <span class="text-zinc-400 font-bold">➡️</span>
+                                    <span class="line-badge line-H">H</span>
+                                    <span class="text-base font-black">日比谷線</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d1-sub4')">
+                                    <span class="text-xs font-black text-industrial-dark">人形町站轉乘 • 11 站 • 22 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d1-sub4"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d1-sub4" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#e60012] border-2 border-black inline-block"></span> 泉岳寺</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#e60012] border border-black inline-block"></span> 新橋 ➡️ 東銀座 ➡️ 日本橋</p>
+                                    <p class="flex items-center gap-2 text-industrial-orange"><span class="w-2.5 h-2.5 bg-white border-2 border-black inline-block"></span> 人形町 (站內轉乘日比谷線 <span class="line-badge line-H !w-4 !h-4 !text-[8px] !border-2">H</span>)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 上野</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：上野站 5B 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 5 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d1-item5" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d1-item5" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-zinc-800 text-white text-[10px] font-black px-2 py-0.5 border border-black uppercase inline-block mb-1">DINNER</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=鴨to蔥+上野店" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            鴨to蔥 上野店 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">上野殿堂級鴨肉拉麵！極致清甜鴨肉高湯搭配手作香蔥，排隊神店。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End Timeline Wrapper -->
+
+            </div>
+
+            <!-- ================= DAY 2 PANEL (11/27 FRI) ================= -->
+            <div id="day-2-panel" class="day-panel hidden space-y-6">
+                
+                <!-- Day Header -->
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-3xl font-black uppercase tracking-tight text-industrial-dark leading-none italic">
+                        FRIDAY <span class="text-lg text-zinc-500 font-bold ml-1">11/27</span>
+                    </h3>
+                    <span class="text-xs font-black text-zinc-500"><i class="fa-solid fa-sun"></i> 11°C</span>
+                </div>
+
+                <div class="relative pl-7 border-l-4 border-industrial-dark ml-3 space-y-6">
+
+                    <!-- Day 2 每日起點 (VIA INN 人形町出發) -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">VIA INN 人形町</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">表參道</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-Z">Z</span>
+                                    <span class="text-lg font-black text-industrial-dark">東京地鐵半藏門線 (水天宮前乘車)</span>
+                                </div>
+                                <p class="text-xs font-bold text-zinc-500">
+                                    步行 5 分鐘至水天宮前站搭乘，直達表參道最便利。
+                                </p>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d2-sub1')">
+                                    <span class="text-xs font-black text-industrial-dark">直達 • 8 站 • 20 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d2-sub1"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d2-sub1" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9b7cb6] border-2 border-black inline-block"></span> 水天宮前</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#9b7cb6] border border-black inline-block"></span> 大手町 ➡️ 九段下 ➡️ 半藏門 ➡️ 永田町 ➡️ 青山一丁目</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9b7cb6] border-2 border-black inline-block"></span> 表參道</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：表參道站 A2 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 1 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d2-item1" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d2-item1" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 border border-red-400 uppercase inline-block mb-1">TONKATSU</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Tonkatsu.jp+Omotesando" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            Tonkatsu.jp 表參道 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">神級炸豬排，極上日本各產地精品豬肉可供選擇。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 2 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d2-item2" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d2-item2" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-400 uppercase inline-block mb-1">STREETWEAR</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=The+North+Face+Omotesando" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            北臉一條街 ＆ HOKA 旗艦店 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">機能硬核大本營，集結多個 TNF 限定支線與 HOKA 巨獸店面。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 3 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d2-item3" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d2-item3" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 border border-amber-400 uppercase inline-block mb-1">MILK TEA</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=KENYAN+Sendagaya" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            千駄谷 KENYAN 奶茶 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">老字號地標，濃郁飽滿的冰奶茶，解渴聖品。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 4 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d2-item4" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d2-item4" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-400 uppercase inline-block mb-1">OPTICAL</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=GB+Gafas+Shibuya" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            貓街 ＆ G.B. Gafas 眼鏡 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">高質感手作眼鏡選品店，尋找完美的日製鏡架。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 5 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d2-item5" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d2-item5" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-pink-100 text-pink-700 text-[10px] font-black px-2 py-0.5 border border-pink-400 uppercase inline-block mb-1">TART</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Qu+il+fait+bon+Omotesando" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            Qu'il fait bon 表參道 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">殿堂級水果塔，滿滿多汁水果與酥脆塔皮神仙搭配。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Omotesando -> Kuramae -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">表參道</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">藏前</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="line-badge line-G">G</span>
+                                    <span class="text-base font-black">東京地鐵銀座線</span>
+                                    <span class="text-zinc-400 font-bold">➡️</span>
+                                    <span class="line-badge line-A">A</span>
+                                    <span class="text-base font-black">都營淺草線</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d2-sub2')">
+                                    <span class="text-xs font-black text-industrial-dark">三越前站轉乘 • 14 站 • 24 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d2-sub2"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d2-sub2" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#ff9500] border-2 border-black inline-block"></span> 表參道</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#ff9500] border border-black inline-block"></span> 新橋 ➡️ 銀座 ➡️ 日本橋</p>
+                                    <p class="flex items-center gap-2 text-industrial-orange"><span class="w-2.5 h-2.5 bg-white border-2 border-black inline-block"></span> 三越前 (轉乘都營淺草線 <span class="line-badge line-A !w-4 !h-4 !text-[8px] !border-2">A</span>)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#e60012] border-2 border-black inline-block"></span> 藏前</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：藏前站 A3 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 6 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d2-item6" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d2-item6" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-zinc-800 text-white text-[10px] font-black px-2 py-0.5 border border-black uppercase inline-block mb-1">DINNER</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=YAYOI軒+藏前店" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            藏前 YAYOI軒 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">經典日式定食名店！白飯、日式配菜無限加，高 CP 值現做和食餐點首選。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End Timeline Wrapper -->
+
+            </div>
+
+            <!-- ================= DAY 3 PANEL (11/28 SAT) ================= -->
+            <div id="day-3-panel" class="day-panel hidden space-y-6">
+                
+                <!-- Day Header -->
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-3xl font-black uppercase tracking-tight text-industrial-dark leading-none italic">
+                        SATURDAY <span class="text-lg text-zinc-500 font-bold ml-1">11/28</span>
+                    </h3>
+                    <span class="text-xs font-black text-zinc-500"><i class="fa-solid fa-cloud"></i> 10°C</span>
+                </div>
+
+                <div class="relative pl-7 border-l-4 border-industrial-dark ml-3 space-y-6">
+
+                    <!-- Day 3 每日起點 (VIA INN 人形町出發) -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">VIA INN 人形町</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">新宿</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-S">S</span>
+                                    <span class="text-lg font-black text-industrial-dark">都營新宿線 (馬喰橫山站乘車)</span>
+                                </div>
+                                <p class="text-xs font-bold text-zinc-500">
+                                    步行 7 分鐘至鄰近馬喰橫山站搭乘，直達新宿最便利。
+                                </p>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d3-sub1')">
+                                    <span class="text-xs font-black text-industrial-dark">直達快速 • 5 站 • 15 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d3-sub1"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d3-sub1" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#10b981] border-2 border-black inline-block"></span> 馬喰橫山</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#10b981] border border-black inline-block"></span> 神保町 ➡️ 九段下 ➡️ 曙橋 ➡️ 新宿三丁目</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#10b981] border-2 border-black inline-block"></span> 新宿</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：新宿站 B13 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 1 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d3-item1" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d3-item1" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 border border-red-400 uppercase inline-block mb-1">RAMEN</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=AFURI+Shinjuku" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            AFURI 新宿店 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">經典「柚子鹽拉麵」，清爽柚香高湯與炭火烤炙叉燒完美結合。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 2 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d3-item2" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d3-item2" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-400 uppercase inline-block mb-1">OUTDOOR</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Alpen+Tokyo+Shinjuku" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            新宿 Alpen Tokyo <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">巨型機能百貨，所有露營裝備、跑鞋、機能服飾大本營。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Shinjuku -> Ebisu -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">新宿</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">惠比壽</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-JY">JY</span>
+                                    <span class="text-base font-black text-industrial-dark">JR 山手線 (澀谷方面)</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d3-sub2')">
+                                    <span class="text-xs font-black text-industrial-dark">直達免轉乘 • 4 站 • 8 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d3-sub2"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d3-sub2" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#80c342] border-2 border-black inline-block"></span> 新宿</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#80c342] border border-black inline-block"></span> 代代木 ➡️ 原宿 ➡️ 澀谷</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#80c342] border-2 border-black inline-block"></span> 惠比壽</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：西出口 (Atre百貨直結)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 3 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d3-item3" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d3-item3" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-pink-100 text-pink-700 text-[10px] font-black px-2 py-0.5 border border-pink-400 uppercase inline-block mb-1">CAKE</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=HARBS+Atre+Ebisu" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            惠比壽 HARBS <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">Atre 內，品嚐頂級水果切片蛋糕，稍微小憩放鬆。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Ebisu -> Nakameguro -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">惠比壽</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">中目黑</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-H">H</span>
+                                    <span class="text-lg font-black text-industrial-dark">東京地鐵日比谷線 (中目黑行)</span>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：正面出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 4 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d3-item4" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d3-item4" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 border border-amber-400 uppercase inline-block mb-1">STARBUCKS</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Starbucks+Reserve+Roastery+Tokyo" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            中目黑 星巴克臻選®東京烘焙工坊 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">全球僅有幾家的極致規格！目黑川畔的四層樓咖啡烘焙殿堂。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 5 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d3-item5" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d3-item5" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-purple-100 text-purple-800 text-[10px] font-black px-2 py-0.5 border border-purple-400 uppercase inline-block mb-1">PURPLE LABEL</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=nanamica+Daikanyama" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            代官山 nanamica 紫標大本營 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">TNF 紫標重鎮，兼具機能防風科技與日系寬鬆剪裁極致美學。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Nakameguro -> Ningyocho -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">中目黑</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">人形町</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-H">H</span>
+                                    <span class="text-base font-black text-industrial-dark">東京地鐵日比谷線 (北千住行)</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d3-sub3')">
+                                    <span class="text-xs font-black text-industrial-dark">直達免轉乘 • 13 站 • 25 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d3-sub3"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d3-sub3" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 中目黑</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 惠比壽 ➡️ 六本木 ➡️ 霞關 ➡️ 日比谷 ➡️ 銀座 ➡️ 築地 ➡️ 茅場町</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 人形町</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：人形町站 A1 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 6 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d3-item6" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d3-item6" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-zinc-800 text-white text-[10px] font-black px-2 py-0.5 border border-black uppercase inline-block mb-1">SUKIYAKI</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Ningyocho+Imahan+Main+Store" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            人形町今半 或 谷や烏龍麵 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">享用極高檔黑毛和牛壽喜燒，或前往大排長龍手打讚岐烏龍麵。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End Timeline Wrapper -->
+
+            </div>
+
+            <!-- ================= DAY 4 PANEL (11/29 SUN) ================= -->
+            <div id="day-4-panel" class="day-panel hidden space-y-6">
+                
+                <!-- Day Header -->
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-3xl font-black uppercase tracking-tight text-industrial-dark leading-none italic">
+                        SUNDAY <span class="text-lg text-zinc-500 font-bold ml-1">11/29</span>
+                    </h3>
+                    <span class="text-xs font-black text-zinc-500"><i class="fa-solid fa-cloud-sun"></i> 10°C</span>
+                </div>
+
+                <div class="relative pl-7 border-l-4 border-industrial-dark ml-3 space-y-6">
+
+                    <!-- Day 4 每日起點 (VIA INN 人形町出發) -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">VIA INN 人形町</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">銀座</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-H">H</span>
+                                    <span class="text-lg font-black text-industrial-dark">東京地鐵日比谷線 (中目黑行)</span>
+                                </div>
+                                <p class="text-xs font-bold text-zinc-500">
+                                    步行 3 分鐘至鄰近人形町站搭乘直達最快。
+                                </p>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d4-sub1')">
+                                    <span class="text-xs font-black text-industrial-dark">直達免轉乘 • 5 站 • 9 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d4-sub1"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d4-sub1" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 人形町</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#9e9e9e] border border-black inline-block"></span> 茅場町 ➡️ 八丁堀 ➡️ 築地 ➡️ 東銀座</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 銀座</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：銀座站 A10 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 1 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d4-item1" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d4-item1" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5 border border-red-400 uppercase inline-block mb-1">KAGARI</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Ginza+Kagari" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            銀座 篝（Kagari） <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">雞白湯界的霸主，湯頭如同濃郁法式濃湯般細緻高級。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 2 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d4-item2" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d4-item2" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-400 uppercase inline-block mb-1">FLAGSHIP</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Uniqlo+Ginza" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            銀座中心區大掃貨 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">必逛指標：New Balance 旗艦店、Uniqlo 12層旗艦店、Dover Street Market。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Ginza -> Kuramae -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">銀座</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">藏前</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="line-badge line-H">H</span>
+                                    <span class="text-base font-black">東京地鐵日比谷線</span>
+                                    <span class="text-zinc-400 font-bold">➡️</span>
+                                    <span class="line-badge line-A">A</span>
+                                    <span class="text-base font-black">都營淺草線</span>
+                                </div>
+                                <div class="bg-[#f3f3f3] border-2 border-industrial-dark p-2.5 flex items-center justify-between cursor-pointer" onclick="toggleRoute('route-d4-2')">
+                                    <span class="text-xs font-black text-industrial-dark">人形町站轉乘 • 9 站 • 22 分鐘</span>
+                                    <span class="text-xs font-black text-industrial-orange">
+                                        展開路段 <i class="fa-solid fa-chevron-down text-[10px]" id="icon-route-d4-2"></i>
+                                    </span>
+                                </div>
+                                <div id="route-d4-2" class="hidden bg-[#fbfbfb] border-2 border-black p-3 text-sm font-black text-zinc-600 space-y-1">
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#9e9e9e] border-2 border-black inline-block"></span> 銀座</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 bg-[#9e9e9e] border border-black inline-block"></span> 東銀座 ➡️ 築地 ➡️ 八丁堀 ➡️ 茅場町</p>
+                                    <p class="flex items-center gap-2 text-industrial-orange"><span class="w-2.5 h-2.5 bg-white border-2 border-black inline-block"></span> 人形町 (轉乘都營淺草線 <span class="line-badge line-A !w-4 !h-4 !text-[8px] !border-2">A</span>)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-[#e60012] border-2 border-black inline-block"></span> 東日本橋 ➡️ 淺草橋 ➡️ 藏前</p>
+                                </div>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：藏前站 A3 出口
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 3 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d4-item3" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d4-item3" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-zinc-800 text-white text-[10px] font-black px-2 py-0.5 border border-black uppercase inline-block mb-1">LAST DINNER</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=YAYOI軒+藏前店" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            藏前 YAYOI軒（第二彈・收尾） <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">最後一晚的經典日式定食收尾！來一桌熱騰騰、高水準的現做米飯主食定食，滿足回航。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End Timeline Wrapper -->
+
+            </div>
+
+            <!-- ================= DAY 5 PANEL (11/30 MON) ================= -->
+            <div id="day-5-panel" class="day-panel hidden space-y-6">
+                
+                <!-- Day Header -->
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-3xl font-black uppercase tracking-tight text-industrial-dark leading-none italic">
+                        MONDAY <span class="text-lg text-zinc-500 font-bold ml-1">11/30</span>
+                    </h3>
+                    <span class="text-xs font-black text-zinc-500"><i class="fa-solid fa-sun"></i> 12°C</span>
+                </div>
+
+                <div class="relative pl-7 border-l-4 border-industrial-dark ml-3 space-y-6">
+
+                    <!-- Spot 1 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d5-item1" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d5-item1" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-zinc-800 text-white text-[10px] font-black px-2 py-0.5 border border-black uppercase inline-block mb-1">PACKING</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight">自然醒 ＆ 收拾行李</h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">悠閒地睡到飽，將幾天來大包小包的戰利品完美整理入箱。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 2 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d5-item2" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d5-item2" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 border border-amber-400 uppercase inline-block mb-1">LUNCH</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight hover:text-industrial-orange">
+                                        <a href="https://www.google.com/maps/search/?api=1&query=Matsuya+Ningyocho" target="_blank" class="flex items-center gap-1.5 underline decoration-2">
+                                            超商（Lawson/7-11）或 松屋解決 <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    </h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">最後一天不逛景點！下樓去超商買限定點心，或到松屋（Matsuya）點一份暖呼呼的經典牛肉飯定食，輕鬆省時地享用午餐。</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subway Transition: Ningyocho -> Airport -->
+                    <div class="relative">
+                        <div class="absolute -left-[36px] top-1/2 -translate-y-1/2 bg-industrial-dark w-[24px] h-[24px] border-4 border-white flex items-center justify-center z-10">
+                            <i class="fa-solid fa-train text-[10px] text-white"></i>
+                        </div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-center justify-between border-b-2 border-industrial-dark pb-2 mb-3">
+                                <span class="text-lg font-black whitespace-nowrap">人形町</span>
+                                <span class="text-sm font-black text-industrial-orange">——[▶]——</span>
+                                <span class="text-lg font-black whitespace-nowrap">成田/羽田機場</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="line-badge line-A">A</span>
+                                    <span class="text-base font-black text-industrial-dark">都營淺草線 (Access 特急直通車次)</span>
+                                </div>
+                                <p class="text-xs font-bold text-zinc-500">
+                                    登車：2 番月台 | 直通京成電鐵/京急電鐵，沿途免換車直達機場。
+                                </p>
+                                <p class="text-xs font-black text-industrial-orange uppercase tracking-wider">
+                                    <i class="fa-solid fa-sign-out-alt"></i> 重點出口：各機場航廈直結
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spot 3 -->
+                    <div class="relative">
+                        <div class="absolute -left-[35px] top-4 bg-industrial-orange w-5 h-5 border-4 border-white z-10"></div>
+                        <div class="bg-white border-4 border-industrial-dark p-4 hard-shadow">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="d5-item3" class="checkbox-custom w-6 h-6 border-4 border-industrial-dark text-industrial-orange accent-industrial-orange flex-shrink-0 cursor-pointer mt-1" onchange="updateProgress()">
+                                <label for="d5-item3" class="flex-1 cursor-pointer select-none">
+                                    <span class="bg-blue-100 text-blue-800 text-[10px] font-black px-2 py-0.5 border border-blue-400 uppercase inline-block mb-1">AIRPORT</span>
+                                    <h4 class="todo-title text-xl font-black leading-tight">無痛直達機場返台</h4>
+                                    <p class="todo-desc text-xs font-bold text-zinc-500 mt-1">提大行李無痛直奔機場，順利返台！</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End Timeline Wrapper -->
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 頁面最下方的 「置中長條按鈕 + 懸浮按鈕」(100% 復刻參考圖) -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-industrial-gray via-industrial-gray to-transparent z-40 max-w-md mx-auto">
+        <div class="flex items-center gap-3">
+            <!-- ➕ 重設所有行程打勾 按鈕 (長條置中) -->
+            <button onclick="resetAllProgress()" class="flex-1 bg-industrial-orange hover:bg-orange-600 text-white border-4 border-industrial-dark py-4 px-6 font-black text-base tracking-widest hard-shadow-btn flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-circle-plus text-lg"></i> 重設所有行程打勾
+            </button>
+            
+            <!-- 右下角 懸浮置頂功能大圓紐 (完全仿照參考圖) -->
+            <button class="w-16 h-16 bg-industrial-orange hover:bg-orange-600 text-white border-4 border-industrial-dark rounded-full hard-shadow-btn flex items-center justify-center transition-all flex-shrink-0" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+                <i class="fa-solid fa-chevron-up text-xl font-black"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 底部固定日期導覽 (硬陰影工業風格) -->
+    <footer class="fixed bottom-20 left-0 right-0 bg-white border-4 border-industrial-dark py-3.5 px-6 flex justify-around items-center z-35 max-w-sm mx-auto hard-shadow">
+        <button onclick="switchDay(1)" class="footer-btn flex flex-col items-center text-industrial-dark transition" id="f-tab-1">
+            <span class="text-xl font-black">DAY 1</span>
+            <span class="text-[9px] font-black mt-0.5 tracking-wider">11/26 THU</span>
+        </button>
+        <button onclick="switchDay(2)" class="footer-btn flex flex-col items-center text-zinc-400 transition" id="f-tab-2">
+            <span class="text-xl font-black">DAY 2</span>
+            <span class="text-[9px] font-black mt-0.5 tracking-wider">11/27 FRI</span>
+        </button>
+        <button onclick="switchDay(3)" class="footer-btn flex flex-col items-center text-zinc-400 transition" id="f-tab-3">
+            <span class="text-xl font-black">DAY 3</span>
+            <span class="text-[9px] font-black mt-0.5 tracking-wider">11/28 SAT</span>
+        </button>
+        <button onclick="switchDay(4)" class="footer-btn flex flex-col items-center text-zinc-400 transition" id="f-tab-4">
+            <span class="text-xl font-black">DAY 4</span>
+            <span class="text-[9px] font-black mt-0.5 tracking-wider">11/29 SUN</span>
+        </button>
+        <button onclick="switchDay(5)" class="footer-btn flex flex-col items-center text-zinc-400 transition" id="f-tab-5">
+            <span class="text-xl font-black">DAY 5</span>
+            <span class="text-[9px] font-black mt-0.5 tracking-wider">11/30 MON</span>
+        </button>
+    </footer>
+
+    <script>
+        // 所有 Checkbox ID
+        const allCheckboxIds = [
+            'd1-item1', 'd1-item2', 'd1-item3', 'd1-item4', 'd1-item5',
+            'd2-item1', 'd2-item2', 'd2-item3', 'd2-item4', 'd2-item5', 'd2-item6',
+            'd3-item1', 'd3-item2', 'd3-item3', 'd3-item4', 'd3-item5', 'd3-item6',
+            'd4-item1', 'd4-item2', 'd4-item3',
+            'd5-item1', 'd5-item2', 'd5-item3'
+        ];
+
+        // 展開與摺疊地鐵途經站的函數 (1鍵展開)
+        function toggleRoute(routeId) {
+            const element = document.getElementById(routeId);
+            const icon = document.getElementById('icon-' + routeId);
+            if (element) {
+                if (element.classList.contains('hidden')) {
+                    element.classList.remove('hidden');
+                    if (icon) icon.style.transform = 'rotate(180deg)';
+                } else {
+                    element.classList.add('hidden');
+                    if (icon) icon.style.transform = 'rotate(0deg)';
+                }
+            }
+        }
+
+        // 日期切換
+        function switchDay(day) {
+            // 隱藏所有 Panel
+            document.querySelectorAll('.day-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            // 顯示選擇的 Panel
+            const currentPanel = document.getElementById(`day-${day}-panel`);
+            if (currentPanel) {
+                currentPanel.classList.remove('hidden');
+            }
+
+            // 更新橫向 Tab 狀態
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                tab.classList.remove('bg-industrial-orange', 'text-white');
+                tab.classList.add('bg-white', 'text-industrial-dark');
+            });
+            const activeTab = document.getElementById(`tab-${day}`);
+            if (activeTab) {
+                activeTab.classList.remove('bg-white', 'text-industrial-dark');
+                activeTab.classList.add('bg-industrial-orange', 'text-white');
+                // 平滑滾動到可見區域
+                activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+
+            // 更新底部按鈕狀態
+            document.querySelectorAll('.footer-btn').forEach(btn => {
+                btn.classList.remove('text-industrial-dark', 'text-industrial-orange');
+                btn.classList.add('text-zinc-400');
+            });
+            const activeFooterBtn = document.getElementById(`f-tab-${day}`);
+            if (activeFooterBtn) {
+                activeFooterBtn.classList.remove('text-zinc-400');
+                activeFooterBtn.classList.add('text-industrial-orange');
+            }
+        }
+
+        // 進度更新與保存
+        function updateProgress() {
+            let checkedCount = 0;
+            const progressData = {};
+
+            allCheckboxIds.forEach(id => {
+                const cb = document.getElementById(id);
+                if (cb) {
+                    progressData[id] = cb.checked;
+                    if (cb.checked) {
+                        checkedCount++;
+                    }
+                }
+            });
+
+            // 保存進度
+            localStorage.setItem('tokyo_trip_final', JSON.stringify(progressData));
+
+            // 計算百分比
+            const total = allCheckboxIds.length;
+            const percentage = Math.round((checkedCount / total) * 100);
+
+            // 更新 UI
+            document.getElementById('overview-progress').innerText = `${percentage}%`;
+        }
+
+        // 讀取進度
+        function loadProgress() {
+            const savedData = localStorage.getItem('tokyo_trip_final');
+            if (savedData) {
+                try {
+                    const progressData = JSON.parse(savedData);
+                    allCheckboxIds.forEach(id => {
+                        const cb = document.getElementById(id);
+                        if (cb && progressData[id] !== undefined) {
+                            cb.checked = progressData[id];
+                        }
+                    });
+                } catch (e) {
+                    console.error("無法載入歷史紀錄", e);
+                }
+            }
+            updateProgress();
+        }
+
+        // 重置
+        function resetAllProgress() {
+            if (confirm("確定要清除所有已完成的行程打勾嗎？")) {
+                allCheckboxIds.forEach(id => {
+                    const cb = document.getElementById(id);
+                    if (cb) cb.checked = false;
+                });
+                updateProgress();
+            }
+        }
+
+        window.onload = function() {
+            loadProgress();
+            switchDay(1);
+        }
+    </script>
+</body>
+</html>
+
+```
